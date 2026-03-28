@@ -1,0 +1,19 @@
+#cloud-config
+hostname: vm3-db
+user: admin
+password: Admin1234!
+chpasswd: { expire: false }
+sudo: ALL=(ALL) NOPASSWD:ALL
+ssh_pwauth: true
+package_update: true
+packages:
+  - mysql-server
+  - curl
+runcmd:
+  - systemctl enable mysql && systemctl start mysql
+  - mysql -e "CREATE DATABASE appdb;"
+  - mysql -e "CREATE USER 'appuser'@'%' IDENTIFIED BY 'DBpass1234!';"
+  - mysql -e "GRANT ALL PRIVILEGES ON appdb.* TO 'appuser'@'%';"
+  - mysql -e "FLUSH PRIVILEGES;"
+  - sed -i 's/127.0.0.1/0.0.0.0/' /etc/mysql/mysql.conf.d/mysqld.cnf
+  - systemctl restart mysql

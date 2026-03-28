@@ -1,0 +1,22 @@
+#cloud-config
+hostname: vm2-web
+user: admin
+password: Admin1234!
+chpasswd: { expire: false }
+sudo: ALL=(ALL) NOPASSWD:ALL
+ssh_pwauth: true
+package_update: true
+packages:
+  - nginx
+  - git
+  - curl
+runcmd:
+  - curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+  - source /root/.bashrc && nvm install 18 && nvm use 18
+  - git clone https://github.com/sclorg/nodejs-ex.git /opt/app
+  - chown -R admin:admin /opt/app
+  - cd /opt/app && npm install && npm install morgan
+  - npm install -g pm2
+  - pm2 start /opt/app/server.js --name nodejs-ex
+  - pm2 save && pm2 startup
+  - systemctl enable nginx && systemctl start nginx
